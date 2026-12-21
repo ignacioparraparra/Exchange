@@ -27,7 +27,7 @@ LockFreeQueue<T>::~LockFreeQueue()
 }
 
 template <typename T>
-void LockFreeQueue<T>::push_back(T *data)
+LockFreeQueue<T>::Node* LockFreeQueue<T>::push_back(T *data)
 {
     std::byte *block = nodePool_.allocate();
 
@@ -52,6 +52,8 @@ void LockFreeQueue<T>::push_back(T *data)
     node->prev_ = tail_;
 
     tail_ = node;
+
+    return tail_;
 }
 
 template <typename T>

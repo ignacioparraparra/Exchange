@@ -32,7 +32,7 @@ public:
     LockFreeQueue(std::size_t size);
     ~LockFreeQueue();
 
-    void push_back(T *data);
+    Node* push_back(T *data);
     void pop_front();
     void erase(T *data);
 

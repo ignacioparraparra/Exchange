@@ -1,5 +1,14 @@
-cmake -S . -B build # configure
-cmake --build build # compile
-./build/project # run
+# Build and run the exchange
+cmake -S . -B build -DBUILD_TESTS=OFF
+cmake --build build
+./build/Exchange
 
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+# Build and run tests separately
+# CMake downloads GoogleTest on first configure if it is missing.
+cmake -S . -B build/tests -DBUILD_TESTS=ON
+cmake --build build/tests --target orderbook_tests
+ctest --test-dir build/tests --output-on-failure
+
+# Optional release build
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release
+cmake --build build/release
