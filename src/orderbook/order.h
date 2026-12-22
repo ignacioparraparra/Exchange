@@ -7,7 +7,6 @@
 enum class Type {
     LIMIT,
     MARKET,
-    FOK
 };
 
 enum class TimeInForce {
@@ -24,39 +23,39 @@ class Order {
         price_{price}, initialQuantity_{quantity}, remainingQuantity_{quantity}, side_{side}, type_{type}, timeInForce_{timeInForce}, id_{id}
         {};
 
-        OrderID getOrderID() {
+        OrderID getOrderID() const {
             return this->id_;
         }
 
-        Side getSide() {
+        Side getSide() const {
             return this->side_;
         }
 
-        Price getPrice() {
+        Price getPrice() const {
             return this->price_;
         }
 
-        Quantity getInitialQuantity() {
+        Quantity getInitialQuantity() const {
             return this->initialQuantity_;
         }
 
-        Quantity getRemainingQuantity() {
+        Quantity getRemainingQuantity() const {
             return this->remainingQuantity_;
         }
 
-        Quantity getFilledQuantity() {
+        Quantity getFilledQuantity() const {
             return this->initialQuantity_ - this->remainingQuantity_;
         }
 
-        Type getType() {
+        Type getType() const {
             return this->type_;
         }
 
-        TimeInForce getTimeInForce() {
+        TimeInForce getTimeInForce() const {
             return this->timeInForce_;
         }
 
-        bool isFilled() {
+        bool isFilled() const {
             return getRemainingQuantity() == 0;
         }
 

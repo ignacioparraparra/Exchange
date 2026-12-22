@@ -37,9 +37,9 @@ class OrderBook {
 
         void Remove(OrderID orderID);
 
-        void displayBook();
+        void displayBook() const ;
 
-        bool canFullyFill(OrderPointer order);
+        bool canFullyFill(const OrderPointer& order) const;
 
         std::optional<Price> getSpread() const {
             if (bids_.empty() or asks_.empty()) {
@@ -58,10 +58,10 @@ class OrderBook {
 
     private:
         Trades Match(OrderPointer order);
-
         Bids bids_;
         Asks asks_;
         Orders orders_;
+        Price lastTradedPrice;
 };
 
 #endif

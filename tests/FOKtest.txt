@@ -1,0 +1,4 @@
+price,quantity,side,type,timeinforce,id
+100,10,ASK,LIMIT,GTC,1
+98,10,BID,LIMIT,GTC,2
+98,10,BID,LIMIT,FOK,3
