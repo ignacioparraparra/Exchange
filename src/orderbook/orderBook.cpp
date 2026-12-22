@@ -97,6 +97,8 @@ Trades OrderBook::Match(OrderPointer order)
 
     Trades trades;
 
+    if (order->getTimeInForce() == TimeInForce::FOK and !canFullyFill(order)) return {}; 
+
     if (order->getSide() == Side::ASK)
     {
         /* Traverses all levels */
@@ -178,6 +180,27 @@ Trades OrderBook::Match(OrderPointer order)
     }
 
     return trades;
+}
+
+bool OrderBook::canFullyFill(OrderPointer order) {
+    Quantity available{};
+
+    if (order->getSide() == Side::ASK) {
+        for (auto& [price, level] : bids_) {
+            if (order->getType() == Type::LIMIT and order->getPrice() > price) return false;
+            available += level.volume;
+            if (available>= order->getRemainingQuantity()) return true;
+        }
+        return false;
+    } 
+
+    for (auto& [price, level] : asks_) {
+        if (order->getType() == Type::LIMIT and order->getPrice() < price) return false;
+        available += level.volume;
+        if (available >= order->getRemainingQuantity()) return true;
+    }
+
+    return false;
 }
 
 void OrderBook::displayBook()

@@ -6,15 +6,22 @@
 
 enum class Type {
     LIMIT,
-    MARKET
+    MARKET,
+    FOK
+};
+
+enum class TimeInForce {
+    GTC, /* Good till cancel */
+    IOC, /* Immediate or cancel */
+    FOK /* Fill or kill */
 };
 
 class Order {
     public:
         friend class OrderBook;
 
-        Order(Price price, Quantity quantity, Side side, Type type, OrderID id) :
-        price_{price}, initialQuantity_{quantity}, remainingQuantity_{quantity}, side_{side}, type_{type}, id_{id}
+        Order(Price price, Quantity quantity, Side side, Type type, TimeInForce timeInForce, OrderID id) :
+        price_{price}, initialQuantity_{quantity}, remainingQuantity_{quantity}, side_{side}, type_{type}, timeInForce_{timeInForce}, id_{id}
         {};
 
         OrderID getOrderID() {
@@ -45,6 +52,10 @@ class Order {
             return this->type_;
         }
 
+        TimeInForce getTimeInForce() {
+            return this->timeInForce_;
+        }
+
         bool isFilled() {
             return getRemainingQuantity() == 0;
         }
@@ -66,6 +77,7 @@ class Order {
         Quantity filledQuantity_;
         Side side_;
         Type type_;
+        TimeInForce timeInForce_;
         OrderID id_;
 };
 

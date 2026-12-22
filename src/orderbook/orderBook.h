@@ -39,6 +39,8 @@ class OrderBook {
 
         void displayBook();
 
+        bool canFullyFill(OrderPointer order);
+
         std::optional<Price> getSpread() const {
             if (bids_.empty() or asks_.empty()) {
                 return std::nullopt;
