@@ -29,8 +29,19 @@ using Orders = std::unordered_map<OrderID, OrderEntry>;
 using Bids = std::map<Price, PriceLevel, std::greater<Price>>;
 using Asks = std::map<Price, PriceLevel, std::less<Price>>;
 
+struct LevelSnapshot {
+    Price price;
+    Quantity volume;
+};
+
+struct OrderBookSnapshot {
+    std::vector<LevelSnapshot> bids;
+    std::vector<LevelSnapshot> asks;
+};
+
 class OrderBook {
     public:
+
         std::vector<Trades> AddOrders(std::vector<OrderPointer> order);
 
         Trades Add(OrderPointer order);
@@ -47,7 +58,9 @@ class OrderBook {
 
         Trades ModifyQuantity(OrderID orderID, Quantity newRemainingQuantity);
 
-        void displayBook() const ;
+        void displayBook() const;
+
+        OrderBookSnapshot getSnapshot(std::size_t depth = 10) const;
 
         bool canFullyFill(const OrderPointer& order) const;
 
