@@ -11,7 +11,7 @@ if(NOT GTest_FOUND)
     FetchContent_MakeAvailable(googletest)
 endif()
 
-add_executable(orderbook_tests test.cpp)
+add_executable(orderbook_tests test.cpp lobsterTest.cpp)
 
 target_compile_definitions(orderbook_tests PRIVATE
     TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}"

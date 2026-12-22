@@ -1,5 +1,6 @@
 #include "orderBook.h"
 #include <iomanip>
+#include <stdexcept>
 #include <iostream>
 std::vector<Trades> OrderBook::AddOrders(std::vector<OrderPointer> orders)
 {
@@ -38,24 +39,28 @@ Trades OrderBook::Add(OrderPointer order)
     {
         /* Place on the book */
         if (order->getSide() == Side::ASK)
-        {
-            auto &orders = asks_[order->getPrice()].orders;
-            asks_[order->getPrice()].volume += order->getRemainingQuantity();
-            orders.push_back(order);
-            iterator = std::prev(orders.end());
+        {   
+            auto &level = asks_[order->getPrice()];
+            level.volume += order->getRemainingQuantity();
+            level.orders.push_back(order);
+            iterator = std::prev(level.orders.end());
         }
         else if (order->getSide() == Side::BID)
-        {
-            auto &orders = bids_[order->getPrice()].orders;
-            bids_[order->getPrice()].volume += order->getRemainingQuantity();
-            orders.push_back(order);
-            iterator = std::prev(orders.end());
+        {   
+            auto& level = bids_[order->getPrice()];
+            level.volume += order->getRemainingQuantity();
+            level.orders.push_back(order);
+            iterator = std::prev(level.orders.end());
         }
 
         orders_[order->getOrderID()] = OrderEntry{order, iterator};
     }
 
     return trades;
+}
+
+Trades OrderBook::ExecuteOrder(OrderID, Quantity) {
+    throw std::logic_error("ExecuteOrder is not implemented");
 }
 
 void OrderBook::Remove(OrderID orderID)
@@ -274,7 +279,7 @@ bool OrderBook::canFullyFill(const OrderPointer &order) const
     return false;
 }
 
-OrderBookSnapshot OrderBook::getSnapshot(std::size_t depth = 10) const
+OrderBookSnapshot OrderBook::getSnapshot(std::size_t depth) const
 {
     OrderBookSnapshot snapshot;
     snapshot.bids.reserve(std::min(bids_.size(), depth));

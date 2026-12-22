@@ -46,6 +46,8 @@ class OrderBook {
 
         Trades Add(OrderPointer order);
 
+        Trades ExecuteOrder(OrderID orderID, Quantity quantity);
+
         void Remove(OrderID orderID);
 
         /*
@@ -59,6 +61,12 @@ class OrderBook {
         Trades ModifyQuantity(OrderID orderID, Quantity newRemainingQuantity);
 
         void displayBook() const;
+
+        std::optional<Quantity> remainingQuantity(OrderID id) const {
+            auto it = orders_.find(id);
+            if (it == orders_.end()) return std::nullopt;
+            return it->second.order->getRemainingQuantity();
+        }
 
         OrderBookSnapshot getSnapshot(std::size_t depth = 10) const;
 

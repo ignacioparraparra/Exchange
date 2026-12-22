@@ -1,14 +1,49 @@
-# Build and run the exchange
-cmake -S . -B build -DBUILD_TESTS=OFF
-cmake --build build
-./build/Exchange
+# Exchange build guide
+# Run one section at a time from the repository root in Bash.
+# Requires CMake 3.20+, a C++20 compiler and a build tool such as Make or Ninja.
+# CMake downloads GoogleTest or Google Benchmark if missing during configuration.
 
-# Build and run tests separately
-# CMake downloads GoogleTest on first configure if it is missing.
-cmake -S . -B build/tests -DBUILD_TESTS=ON
-cmake --build build/tests --target orderbook_tests
+# 1. Release build and replay
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DBUILD_BENCHMARKS=OFF &&
+cmake --build build/release --target exchange --parallel &&
+./build/release/Exchange
+
+# Optional replay at historical speed. Press Ctrl+C to stop.
+# ./build/release/Exchange 1
+
+# 2. Debug build and tests
+cmake -S . -B build/tests -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DBUILD_BENCHMARKS=OFF &&
+cmake --build build/tests --target orderbook_tests --parallel &&
 ctest --test-dir build/tests --output-on-failure
 
-# Optional release build
-cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release
-cmake --build build/release
+# Show stdout for all tests or run a single test with verbose output.
+# ctest --test-dir build/tests -V
+# ctest --test-dir build/tests -V -R '^OrderBookTest[.]OrderModify$'
+
+# 3. Release build and benchmarks
+cmake -S . -B build/benchmarks -DCMAKE_BUILD_TYPE=Release -DBUILD_BENCHMARKS=ON -DBUILD_TESTS=OFF &&
+cmake --build build/benchmarks --target orderbook_benchmarks --parallel &&
+./build/benchmarks/benchmarks/orderbook_benchmarks
+
+# List benchmarks, repeat one batch size, or save all results as JSON.
+# ./build/benchmarks/benchmarks/orderbook_benchmarks --benchmark_list_tests
+# ./build/benchmarks/benchmarks/orderbook_benchmarks --benchmark_filter='^BM_AddOrders/1000$' --benchmark_repetitions=5
+# ./build/benchmarks/benchmarks/orderbook_benchmarks --benchmark_out=build/benchmarks/results.json --benchmark_out_format=json
+
+# 4. Profile order insertion with Linux perf after building section 3
+# If access is denied, check the host profiling policy with cat /proc/sys/kernel/perf_event_paranoid.
+# Run each batch size separately so perf reports independent counters.
+# perf counts the entire process, including setup and teardown. Compare
+# cache-misses/cache-references and branch-misses/branches across runs.
+perf stat -e cycles,instructions,cache-references,cache-misses,branches,branch-misses \
+    ./build/benchmarks/benchmarks/orderbook_benchmarks \
+    --benchmark_filter='^BM_AddOrders/10000$'
+
+perf stat -e cycles,instructions,cache-references,cache-misses,branches,branch-misses \
+    ./build/benchmarks/benchmarks/orderbook_benchmarks \
+    --benchmark_filter='^BM_AddOrders/100000$'
+
+# 5. Default development build and replay
+cmake -S . -B build -DBUILD_TESTS=OFF -DBUILD_BENCHMARKS=OFF &&
+cmake --build build --target exchange --parallel &&
+./build/Exchange
