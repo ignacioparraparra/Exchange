@@ -10,7 +10,7 @@ struct TradeInfo {
     Price price_;
     Quantity quantity_;
 
-    void displayTradeInfo() {
+    void displayTradeInfo() const {
         std::cout<<"Trade Info:\nID:"<<std::to_string(orderId_)<<"\nPrice: "<<std::to_string(price_)<<"\nQuantity: "<<std::to_string(quantity_)<<"\n";
     }
 };
@@ -27,7 +27,7 @@ class Trade {
             return ask;
         }
 
-        void displayTrade() {
+        void displayTrade() const {
             std::cout<<"BID INFO\n";
             bid.displayTradeInfo();
             std::cout<<"ASK INFO\n";

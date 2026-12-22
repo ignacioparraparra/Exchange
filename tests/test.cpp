@@ -10,9 +10,9 @@
 
 std::vector<OrderPointer> loadOrders(const std::string& filename);
 
-TEST(OrderBookTest, EmptyBookProducesNoTrades) {
+TEST(OrderBookTest, EmptyBookEmpty) {
     OrderBook book;
-    EXPECT_TRUE(book.Match().empty());
+    ASSERT_EQ(book.size(), 0);
 }
 
 TEST(OrderBookTest, LoneBidProducesNoTrades) {
@@ -28,23 +28,31 @@ TEST(OrderBookTest, SmallerAskPartiallyFillsBid) {
     book.Add(bid);
     const auto trades = book.Add(ask);
 
-    ASSERT_EQ(trades.size(), 1u);
-    EXPECT_EQ(trades.front().getBidTrade().quantity_, 3u);
-    EXPECT_EQ(trades.front().getAskTrade().quantity_, 3u);
-    EXPECT_EQ(bid->getRemainingQuantity(), 7u);
-    EXPECT_TRUE(ask->isFilled());
+    ASSERT_EQ(trades.size(), 1);
+    ASSERT_EQ(bid.get()->getRemainingQuantity(), 7);
+    ASSERT_EQ(ask.get()->getFilledQuantity(), 3);
+    ASSERT_EQ(bid.get()->getInitialQuantity(), 10);
+    ASSERT_EQ(book.size(), 1);
 }
 
-TEST(OrderBookTest, LoadOrdersFromFileAndDisplayBook) {
+TEST(OrderBookTest, MarketOrderWalksBook) {
     OrderBook book;
 
     auto orders = loadOrders("test1.txt");
 
-    ASSERT_EQ(orders.size(), 5);
+    std::vector<Trades> trades = book.AddOrders(orders);
 
-    book.AddOrders(orders);
+    for (auto& trade : trades) {
+        for (auto& tradeInfo : trade) {
+            tradeInfo.displayTrade();
+        }
+    }
+
+    EXPECT_EQ(book.size(), 0);
     
     book.displayBook();
+
+
 }
 
 std::vector<OrderPointer> loadOrders(const std::string& filename) {

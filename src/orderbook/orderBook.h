@@ -10,6 +10,7 @@
 #include <list>
 #include <memory>
 #include <unordered_map>
+#include <optional>
 
 using OrderPointer = std::shared_ptr<Order>;
 using OrderPointers = std::list<OrderPointer>;
@@ -36,13 +37,20 @@ class OrderBook {
 
         void Remove(OrderID orderID);
 
-        Trades Match();
-
-        Trades Match(OrderPointer order);
-
         void displayBook();
 
-        std::uint64_t size() {
+        std::optional<Price> getSpread() const {
+            if (bids_.empty() or asks_.empty()) {
+                return std::nullopt;
+            }
+
+            const auto& [bestBid, bids] = *bids_.begin();
+            const auto& [bestAsk, asks] = *asks_.begin();
+
+            return bestAsk - bestBid;
+        }
+
+        std::uint64_t size() const {
             return orders_.size();
         }
 
