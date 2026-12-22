@@ -1,5 +1,5 @@
-price,quantity,side,type,id
-100,10,BID,LIMIT,1
-100,20,BID,LIMIT,2
-101,5,BID,LIMIT,3
-0,35,ASK,MARKET,4
+price,quantity,side,type,timeinforce,id
+100,10,BID,LIMIT,GTC,1
+100,20,BID,LIMIT,GTC,2
+101,5,BID,LIMIT,GTC,3
+0,35,ASK,MARKET,GTC,4

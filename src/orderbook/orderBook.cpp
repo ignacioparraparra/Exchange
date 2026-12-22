@@ -34,7 +34,7 @@ Trades OrderBook::Add(OrderPointer order)
     Trades trades = Match(order);
 
     /* if the order is not fully filled, rest it on the book */
-    if (!order->isFilled() and order->getType() == Type::LIMIT)
+    if (!order->isFilled() and order->getType() == Type::LIMIT and order->getTimeInForce() == TimeInForce::GTC)
     {
         /* Place on the book */
         if (order->getSide() == Side::ASK)
@@ -97,6 +97,8 @@ Trades OrderBook::Match(OrderPointer order)
 
     Trades trades;
 
+    if (order->getTimeInForce() == TimeInForce::FOK and !canFullyFill(order)) return {}; 
+
     if (order->getSide() == Side::ASK)
     {
         /* Traverses all levels */
@@ -118,6 +120,7 @@ Trades OrderBook::Match(OrderPointer order)
                 bid->Fill(quantity);
 
                 bids.volume -= quantity;
+                lastTradedPrice = bid->getPrice();
 
                 /* Report trade */
                 trades.push_back(Trade{
@@ -158,6 +161,7 @@ Trades OrderBook::Match(OrderPointer order)
                 ask->Fill(quantity);
 
                 asks.volume -= quantity;
+                lastTradedPrice = ask->getPrice();
 
                 /* Report trade */
                 trades.push_back(Trade{
@@ -180,7 +184,28 @@ Trades OrderBook::Match(OrderPointer order)
     return trades;
 }
 
-void OrderBook::displayBook()
+bool OrderBook::canFullyFill(const OrderPointer& order) const {
+    Quantity available{};
+
+    if (order->getSide() == Side::ASK) {
+        for (const auto& [price, level] : bids_) {
+            if (order->getType() == Type::LIMIT and order->getPrice() > price) return false;
+            available += level.volume;
+            if (available >= order->getRemainingQuantity()) return true;
+        }
+        return false;
+    } 
+
+    for (const auto& [price, level] : asks_) {
+        if (order->getType() == Type::LIMIT and order->getPrice() < price) return false;
+        available += level.volume;
+        if (available >= order->getRemainingQuantity()) return true;
+    }
+
+    return false;
+}
+
+void OrderBook::displayBook() const 
 {
     constexpr int priceWidth = 10;
     constexpr int volumeWidth = 20;

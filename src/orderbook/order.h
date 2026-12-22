@@ -6,46 +6,56 @@
 
 enum class Type {
     LIMIT,
-    MARKET
+    MARKET,
+};
+
+enum class TimeInForce {
+    GTC, /* Good till cancel */
+    IOC, /* Immediate or cancel */
+    FOK /* Fill or kill */
 };
 
 class Order {
     public:
         friend class OrderBook;
 
-        Order(Price price, Quantity quantity, Side side, Type type, OrderID id) :
-        price_{price}, initialQuantity_{quantity}, remainingQuantity_{quantity}, side_{side}, type_{type}, id_{id}
+        Order(Price price, Quantity quantity, Side side, Type type, TimeInForce timeInForce, OrderID id) :
+        price_{price}, initialQuantity_{quantity}, remainingQuantity_{quantity}, side_{side}, type_{type}, timeInForce_{timeInForce}, id_{id}
         {};
 
-        OrderID getOrderID() {
+        OrderID getOrderID() const {
             return this->id_;
         }
 
-        Side getSide() {
+        Side getSide() const {
             return this->side_;
         }
 
-        Price getPrice() {
+        Price getPrice() const {
             return this->price_;
         }
 
-        Quantity getInitialQuantity() {
+        Quantity getInitialQuantity() const {
             return this->initialQuantity_;
         }
 
-        Quantity getRemainingQuantity() {
+        Quantity getRemainingQuantity() const {
             return this->remainingQuantity_;
         }
 
-        Quantity getFilledQuantity() {
+        Quantity getFilledQuantity() const {
             return this->initialQuantity_ - this->remainingQuantity_;
         }
 
-        Type getType() {
+        Type getType() const {
             return this->type_;
         }
 
-        bool isFilled() {
+        TimeInForce getTimeInForce() const {
+            return this->timeInForce_;
+        }
+
+        bool isFilled() const {
             return getRemainingQuantity() == 0;
         }
 
@@ -66,6 +76,7 @@ class Order {
         Quantity filledQuantity_;
         Side side_;
         Type type_;
+        TimeInForce timeInForce_;
         OrderID id_;
 };
 
