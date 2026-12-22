@@ -90,44 +90,52 @@ void OrderBook::Remove(OrderID orderID)
     }
 }
 
-Trades OrderBook::ModifyPrice(OrderID orderID, Price price) {
-    if (!orders_.contains(orderID)) return {};
+Trades OrderBook::ModifyPrice(OrderID orderID, Price price)
+{
+    if (!orders_.contains(orderID))
+        return {};
 
     auto [order, iterator] = orders_.at(orderID);
 
-    if (order->getPrice() == price) return {};
+    if (order->getPrice() == price)
+        return {};
 
     Remove(orderID);
 
     order->price_ = price;
 
     return Add(order);
-} 
+}
 
-Trades OrderBook::ModifyQuantity(OrderID orderID, Quantity newRemainingQuantity) {
-    if (!orders_.contains(orderID)) return {};
+Trades OrderBook::ModifyQuantity(OrderID orderID, Quantity newRemainingQuantity)
+{
+    if (!orders_.contains(orderID))
+        return {};
 
-    auto [order, iterator] = orders_.at(orderID);  
+    auto [order, iterator] = orders_.at(orderID);
 
-    if (order->getRemainingQuantity() == newRemainingQuantity) return {};
-    
+    if (order->getRemainingQuantity() == newRemainingQuantity)
+        return {};
+
     // maintain time priority if q decreases
-    if (order->getRemainingQuantity() > newRemainingQuantity) {
-        if (newRemainingQuantity == 0) {
+    if (order->getRemainingQuantity() > newRemainingQuantity)
+    {
+        if (newRemainingQuantity == 0)
+        {
             Remove(order->getOrderID());
             return {};
         }
 
         const auto volumeDecrease = order->getRemainingQuantity() - newRemainingQuantity;
 
-        auto& level = order->getSide() == Side::ASK ? asks_.at(order->getPrice()) 
-                                                    : bids_.at(order->getPrice()); 
+        auto &level = order->getSide() == Side::ASK ? asks_.at(order->getPrice())
+                                                    : bids_.at(order->getPrice());
 
         level.volume -= volumeDecrease;
 
         order->remainingQuantity_ = newRemainingQuantity;
         return {};
-    } 
+    }
 
     Remove(orderID);
 
@@ -143,7 +151,8 @@ Trades OrderBook::Match(OrderPointer order)
 
     Trades trades;
 
-    if (order->getTimeInForce() == TimeInForce::FOK and !canFullyFill(order)) return {}; 
+    if (order->getTimeInForce() == TimeInForce::FOK and !canFullyFill(order))
+        return {};
 
     if (order->getSide() == Side::ASK)
     {
@@ -172,22 +181,26 @@ Trades OrderBook::Match(OrderPointer order)
                 trades.push_back(Trade{
                     TradeInfo{bid->getOrderID(), bid->getPrice(), quantity},
                     TradeInfo{order->getOrderID(), bid->getPrice(), quantity}});
-                
+
                 /* Resting order filled, remove from book */
-                if (bid->isFilled()) {
+                if (bid->isFilled())
+                {
                     bids.orders.pop_front();
                     orders_.erase(bid->getOrderID());
                 }
             }
-            
-            /* 
+
+            /*
                 Allows us to traverse to the next price level, ie walking the book
             */
-            if (bids.orders.empty()) {
+            if (bids.orders.empty())
+            {
                 bids_.erase(bids_.begin());
             }
         }
-    } else if (order->getSide() == Side::BID) {
+    }
+    else if (order->getSide() == Side::BID)
+    {
         /* Traverses all levels */
         while (!order->isFilled() and !asks_.empty())
         {
@@ -213,15 +226,17 @@ Trades OrderBook::Match(OrderPointer order)
                 trades.push_back(Trade{
                     TradeInfo{order->getOrderID(), ask->getPrice(), quantity},
                     TradeInfo{ask->getOrderID(), ask->getPrice(), quantity}});
-                
+
                 /* Resting order filled, remove from book */
-                if (ask->isFilled()) {
+                if (ask->isFilled())
+                {
                     asks.orders.pop_front();
                     orders_.erase(ask->getOrderID());
                 }
             }
 
-            if (asks.orders.empty()) {
+            if (asks.orders.empty())
+            {
                 asks_.erase(asks_.begin());
             }
         }
@@ -230,28 +245,61 @@ Trades OrderBook::Match(OrderPointer order)
     return trades;
 }
 
-bool OrderBook::canFullyFill(const OrderPointer& order) const {
+bool OrderBook::canFullyFill(const OrderPointer &order) const
+{
     Quantity available{};
 
-    if (order->getSide() == Side::ASK) {
-        for (const auto& [price, level] : bids_) {
-            if (order->getType() == Type::LIMIT and order->getPrice() > price) return false;
+    if (order->getSide() == Side::ASK)
+    {
+        for (const auto &[price, level] : bids_)
+        {
+            if (order->getType() == Type::LIMIT and order->getPrice() > price)
+                return false;
             available += level.volume;
-            if (available >= order->getRemainingQuantity()) return true;
+            if (available >= order->getRemainingQuantity())
+                return true;
         }
         return false;
-    } 
+    }
 
-    for (const auto& [price, level] : asks_) {
-        if (order->getType() == Type::LIMIT and order->getPrice() < price) return false;
+    for (const auto &[price, level] : asks_)
+    {
+        if (order->getType() == Type::LIMIT and order->getPrice() < price)
+            return false;
         available += level.volume;
-        if (available >= order->getRemainingQuantity()) return true;
+        if (available >= order->getRemainingQuantity())
+            return true;
     }
 
     return false;
 }
 
-void OrderBook::displayBook() const 
+OrderBookSnapshot OrderBook::getSnapshot(std::size_t depth = 10) const
+{
+    OrderBookSnapshot snapshot;
+    snapshot.bids.reserve(std::min(bids_.size(), depth));
+    snapshot.asks.reserve(std::min(asks_.size(), depth));
+
+    for (const auto &[price, level] : bids_)
+    {
+        if (snapshot.bids.size() == depth)
+            break;
+
+        snapshot.bids.push_back({price, level.volume});
+    }
+
+    for (const auto &[price, level] : asks_)
+    {
+        if (snapshot.asks.size() == depth)
+            break;
+
+        snapshot.asks.push_back({price, level.volume});
+    }
+
+    return snapshot;
+}
+
+void OrderBook::displayBook() const
 {
     constexpr int priceWidth = 10;
     constexpr int volumeWidth = 20;
