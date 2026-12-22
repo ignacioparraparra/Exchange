@@ -90,6 +90,52 @@ void OrderBook::Remove(OrderID orderID)
     }
 }
 
+Trades OrderBook::ModifyPrice(OrderID orderID, Price price) {
+    if (!orders_.contains(orderID)) return {};
+
+    auto [order, iterator] = orders_.at(orderID);
+
+    if (order->getPrice() == price) return {};
+
+    Remove(orderID);
+
+    order->price_ = price;
+
+    return Add(order);
+} 
+
+Trades OrderBook::ModifyQuantity(OrderID orderID, Quantity newRemainingQuantity) {
+    if (!orders_.contains(orderID)) return {};
+
+    auto [order, iterator] = orders_.at(orderID);  
+
+    if (order->getRemainingQuantity() == newRemainingQuantity) return {};
+    
+    // maintain time priority if q decreases
+    if (order->getRemainingQuantity() > newRemainingQuantity) {
+        if (newRemainingQuantity == 0) {
+            Remove(order->getOrderID());
+            return {};
+        }
+
+        const auto volumeDecrease = order->getRemainingQuantity() - newRemainingQuantity;
+
+        auto& level = order->getSide() == Side::ASK ? asks_.at(order->getPrice()) 
+                                                    : bids_.at(order->getPrice()); 
+
+        level.volume -= volumeDecrease;
+
+        order->remainingQuantity_ = newRemainingQuantity;
+        return {};
+    } 
+
+    Remove(orderID);
+
+    order->remainingQuantity_ = newRemainingQuantity;
+
+    return Add(order);
+}
+
 Trades OrderBook::Match(OrderPointer order)
 {
     if (!order)

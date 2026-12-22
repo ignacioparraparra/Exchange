@@ -73,6 +73,22 @@ TEST(OrderBookTest, FOK) {
     ASSERT_EQ(trade.size(), 1);
 }
 
+TEST(OrderBookTest, OrderModify) {
+    OrderBook book;
+
+    auto bid = std::make_shared<Order>(100, 10, Side::BID, Type::LIMIT, TimeInForce::GTC, 1);
+    book.Add(bid);
+    ASSERT_EQ(book.size(), 1);
+
+    Price newPrice = 101;
+
+    book.ModifyPrice(bid->getOrderID(), newPrice);
+    ASSERT_EQ(bid->getPrice(), newPrice);
+    ASSERT_EQ(book.size(), 1);
+    book.ModifyQuantity(bid->getOrderID(), 0);
+    ASSERT_EQ(book.size(), 0);
+}
+
 
 std::vector<OrderPointer> loadOrders(const std::string& filename) {
     std::ifstream file(std::string(TEST_DATA_DIR) + "/" + filename);

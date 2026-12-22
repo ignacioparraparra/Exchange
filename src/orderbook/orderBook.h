@@ -37,6 +37,16 @@ class OrderBook {
 
         void Remove(OrderID orderID);
 
+        /*
+            Modification Specs from CME
+                When the price of an order is modified, the order loses time priority. This means that the order will appear below existing orders at the same price in the stack.
+                When the quantity on an order is increased, the order loses time priority.
+                When the quantity on an order is decreased, the order maintains its existing time priority, and therefore its place in the order stack.
+        */
+        Trades ModifyPrice(OrderID orderID, Price price);
+
+        Trades ModifyQuantity(OrderID orderID, Quantity newRemainingQuantity);
+
         void displayBook() const ;
 
         bool canFullyFill(const OrderPointer& order) const;
@@ -58,6 +68,7 @@ class OrderBook {
 
     private:
         Trades Match(OrderPointer order);
+
         Bids bids_;
         Asks asks_;
         Orders orders_;

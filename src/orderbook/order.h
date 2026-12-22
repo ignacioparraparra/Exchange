@@ -44,7 +44,7 @@ class Order {
         }
 
         Quantity getFilledQuantity() const {
-            return this->initialQuantity_ - this->remainingQuantity_;
+            return this->filledQuantity_;
         }
 
         Type getType() const {
@@ -64,6 +64,7 @@ class Order {
             if (quantity > this->remainingQuantity_) return;
 
             this->remainingQuantity_ -= quantity;
+            this->filledQuantity_ += quantity;
         }
 
         void setMarketPrice(Price marketPrice) {
@@ -73,7 +74,7 @@ class Order {
         Price price_;
         Quantity initialQuantity_;
         Quantity remainingQuantity_;
-        Quantity filledQuantity_;
+        Quantity filledQuantity_{};
         Side side_;
         Type type_;
         TimeInForce timeInForce_;
